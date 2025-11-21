@@ -1,27 +1,23 @@
-import {
-    makeEventChanged,
-    makeEventSuccess,
-    TypedEventTargetImpl,
-} from "./events";
 import { Controller } from "../controller";
+import { ControllerBaseImpl } from "./controller-base";
 
 
-class Impl extends TypedEventTargetImpl implements Controller {
-    public enabled: boolean;
+class Impl extends ControllerBaseImpl implements Controller {
     private element: HTMLElement;
     private activePointers = new Map<number, PointerEvent>();
     private prevPinch?: {
         distance: number;
         center: { x: number; y: number };
     };
-    private transform: DOMMatrix;
+    private tmpTransform: DOMMatrix;
+    private savedTransform: DOMMatrix;
 
     public constructor(element: HTMLElement) {
         super();
-        this.enabled = true;
         this.element = element;
         this.element.style.touchAction = "none";
-        this.transform = new DOMMatrix();
+        this.tmpTransform = new DOMMatrix();
+        this.savedTransform = DOMMatrix.fromMatrix(this.tmpTransform);
         this.bindEvents();
     }
 
@@ -39,62 +35,55 @@ class Impl extends TypedEventTargetImpl implements Controller {
         this.element.addEventListener("pointercancel", this.onPointerCancel);
     }
 
-    private onPointerDown = (ev: PointerEvent) => {
-        if (ev.pointerType != "touch") {
+    private onPointerDown = (pointerEvent: PointerEvent) => {
+        if (pointerEvent.pointerType != "touch") {
             return;
         }
-        this.element.setPointerCapture(ev.pointerId);
-        this.activePointers.set(ev.pointerId, ev);
+        this.element.setPointerCapture(pointerEvent.pointerId);
+        if (this.activePointers.size < 2) {
+            this.activePointers.set(pointerEvent.pointerId, pointerEvent);
+        }
     };
 
-    private onPointerMove = (ev: PointerEvent) => {
-        if (!this.activePointers.has(ev.pointerId)) {
+    private onPointerMove = (pointerEvent: PointerEvent) => {
+        if (!this.activePointers.has(pointerEvent.pointerId)) {
             return;
         }
-        this.activePointers.set(ev.pointerId, ev);
+        this.activePointers.set(pointerEvent.pointerId, pointerEvent);
 
         const pointers = Array.from(this.activePointers.values());
         if (pointers.length !== 2) {
             return;
         }
-        ev.preventDefault();
+        pointerEvent.preventDefault();
         this.handlePinchZoom(pointers[0], pointers[1]);
 
-        if (!this.enabled) {
-            return;
-        }
-
-        const changeEvent = makeEventChanged(this.transform);
-        this.dispatchEvent(changeEvent);
+        this.dispatchTransform(this.tmpTransform);
     };
 
-    private onPointerUp = (ev: PointerEvent) => {
-        this.activePointers.delete(ev.pointerId);
+    private onPointerUp = (pointerEvent: PointerEvent) => {
+        this.activePointers.delete(pointerEvent.pointerId);
+
         if (this.activePointers.size < 2) {
             this.prevPinch = undefined;
         }
 
-        if (this.enabled) {
-            const event = makeEventSuccess(this.transform);
-            this.dispatchEvent(event);
-        }
+        this.saveTransform();
 
-        this.clearTransform();
+        this.dispatchTransform(this.tmpTransform);
     };
 
-    private onPointerCancel = (ev: PointerEvent) => {
-        this.activePointers.delete(ev.pointerId);
+    private onPointerCancel = (pointeEvent: PointerEvent) => {
+        this.activePointers.delete(pointeEvent.pointerId);
         if (this.activePointers.size < 2) {
             this.prevPinch = undefined;
         }
-        this.clearTransform();
 
         if (!this.enabled) {
             return;
         }
 
-        const event = makeEventChanged(this.transform);
-        this.dispatchEvent(event);
+        this.dispatchTransform(this.savedTransform);
     };
 
     private handlePinchZoom(p1: PointerEvent, p2: PointerEvent) {
@@ -117,21 +106,23 @@ class Impl extends TypedEventTargetImpl implements Controller {
 
         const scale = dist / this.prevPinch.distance;
 
-        this.transform.a = scale;
-        this.transform.b = 0;
-        this.transform.c = 0;
-        this.transform.d = scale;
-        this.transform.e = cx - scale*this.prevPinch.center.x;
-        this.transform.f = cy - scale*this.prevPinch.center.y;
+        this.tmpTransform.a = scale;
+        this.tmpTransform.b = 0;
+        this.tmpTransform.c = 0;
+        this.tmpTransform.d = scale;
+        this.tmpTransform.e = cx - scale*this.prevPinch.center.x;
+        this.tmpTransform.f = cy - scale*this.prevPinch.center.y;
+
+        this.tmpTransform.multiplySelf(this.savedTransform);
     }
 
-    private clearTransform(): void {
-        this.transform.a = 1;
-        this.transform.b = 0;
-        this.transform.c = 0;
-        this.transform.d = 1;
-        this.transform.e = 0;
-        this.transform.f = 0;
+    private saveTransform(): void {
+        this.savedTransform.a = this.tmpTransform.a;
+        this.savedTransform.b = this.tmpTransform.b;
+        this.savedTransform.c = this.tmpTransform.c;
+        this.savedTransform.d = this.tmpTransform.d;
+        this.savedTransform.e = this.tmpTransform.e;
+        this.savedTransform.f = this.tmpTransform.f;
     }
 };
 

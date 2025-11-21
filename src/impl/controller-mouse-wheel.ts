@@ -1,18 +1,16 @@
-import {
-    TypedEventTargetImpl,
-    makeEventSuccess,
-} from "./events";
 import { Controller } from "../controller";
+import { ControllerBaseImpl } from "./controller-base";
 
 
-class Impl extends TypedEventTargetImpl implements Controller {
+class Impl extends ControllerBaseImpl implements Controller {
     private element: HTMLElement;
-    public enabled: boolean;
+    protected transform: DOMMatrix;
 
     public constructor(element: HTMLElement) {
         super();
         this.enabled = true;
         this.element = element;
+        this.transform = new DOMMatrix();
         this.bindEvents();
     }
 
@@ -25,27 +23,22 @@ class Impl extends TypedEventTargetImpl implements Controller {
             .addEventListener("wheel", this.onWheel, { passive: false });
     }
 
-    private onWheel = (event: WheelEvent) => {
-        event.preventDefault();
+    private onWheel = (wheelEvent: WheelEvent) => {
+        wheelEvent.preventDefault();
         const rect = this.element.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
-        const scaleInv = event.deltaY < 0 ? 1.1 : 0.9;
+        const x = wheelEvent.clientX - rect.left;
+        const y = wheelEvent.clientY - rect.top;
+        const scaleInv = wheelEvent.deltaY < 0 ? 1.1 : 0.9;
 
-        const transform = new DOMMatrix();
-        transform.a = scaleInv;
-        transform.d = scaleInv;
-        transform.e = (1-scaleInv)*x;
-        transform.f = (1-scaleInv)*y;
+        const M = new DOMMatrix();
+        M.a = scaleInv;
+        M.d = scaleInv;
+        M.e = (1-scaleInv)*x;
+        M.f = (1-scaleInv)*y;
+        this.transform.preMultiplySelf(M);
 
-        if (!this.enabled) {
-            return;
-        }
-
-        const changeEvent = makeEventSuccess(transform);
-        this.dispatchEvent(changeEvent);
+        this.dispatchTransform(this.transform);
     };
-
 };
 
 
