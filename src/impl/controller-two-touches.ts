@@ -45,6 +45,7 @@ class Impl extends ControllerBaseImpl implements Controller {
         }
     };
 
+
     private onPointerMove = (pointerEvent: PointerEvent) => {
         if (!this.activePointers.has(pointerEvent.pointerId)) {
             return;
@@ -60,6 +61,7 @@ class Impl extends ControllerBaseImpl implements Controller {
 
         this.dispatchTransform(this.tmpTransform);
     };
+
 
     private onPointerUp = (pointerEvent: PointerEvent) => {
         this.activePointers.delete(pointerEvent.pointerId);
@@ -95,16 +97,16 @@ class Impl extends ControllerBaseImpl implements Controller {
 
         const dx = p2x - p1x;
         const dy = p2y - p1y;
-        const dist = Math.hypot(dx, dy);
+        const distance = Math.hypot(dx, dy);
         const cx = (p1x + p2x) / 2;
         const cy = (p1y + p2y) / 2;
 
         if (!this.prevPinch) {
-            this.prevPinch = { distance: dist, center: { x: cx, y: cy } };
+            this.prevPinch = { distance, center: { x: cx, y: cy } };
             return;
         }
 
-        const scale = dist / this.prevPinch.distance;
+        const scale = distance / this.prevPinch.distance;
 
         this.tmpTransform.a = scale;
         this.tmpTransform.b = 0;

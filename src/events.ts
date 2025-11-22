@@ -1,19 +1,15 @@
-export type EventTypeNames = "changed" | "success";
+export type EventTypeNames = "transform";
 
 
 export interface EventPayloads {
-    "changed": {
-        transform: DOMMatrixReadOnly,
-    },
-    "success": {
+    "transform": {
         transform: DOMMatrixReadOnly,
     },
 }
 
 export type Viewport2DEvent<T extends EventTypeNames>
     = CustomEvent<EventPayloads[T]>;
-export type EventChanged = Viewport2DEvent<"changed">;
-export type EventSuccess = Viewport2DEvent<"success">;
+export type EventTransform = Viewport2DEvent<"transform">;
 
 export type Viewport2DEventListener<T extends EventTypeNames> =
     | EventListenerOrEventListenerObject
@@ -29,11 +25,11 @@ export interface TypedEventTarget extends EventTarget {
         options?: boolean | AddEventListenerOptions
     ): void;
 
-    removeEventListener<T extends EventTypeNames>(
-        type: T,
-        listener: Viewport2DEventListener<T>,
+    removeEventListener<K extends EventTypeNames>(
+        type: K,
+        listener: Viewport2DEventListener<K>,
         options?: boolean | EventListenerOptions
     ): void;
 
-    dispatchEvent<T extends EventTypeNames>(event: Viewport2DEvent<T>): boolean;
+    dispatchEvent<K extends EventTypeNames>(event: Viewport2DEvent<K>): boolean;
 }

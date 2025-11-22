@@ -1,4 +1,4 @@
-import { makeEventChanged, TypedEventTargetImpl } from "./events"
+import { makeEventTransform, TypedEventTargetImpl } from "./events"
 
 export class ControllerBaseImpl extends TypedEventTargetImpl {
     public enabled: boolean;
@@ -13,7 +13,7 @@ export class ControllerBaseImpl extends TypedEventTargetImpl {
             return;
         }
 
-        const event = makeEventChanged(transform);
+        const event = makeEventTransform(transform);
         this.dispatchEvent(event);
     }
 }

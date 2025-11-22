@@ -1,8 +1,7 @@
 export {
     type EventTypeNames as Viewport2DEventTypeNames,
     type Viewport2DEvent,
-    type EventChanged as Viewport2DEventChanged,
-    type EventSuccess as Viewport2DEventSuccess,
+    type EventTransform as Viewport2DEventTransform,
     type TypedEventTarget as Viewport2DEventTarget,
 } from './events';
 

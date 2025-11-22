@@ -1,6 +1,5 @@
 import {
-    EventChanged,
-    type EventSuccess,
+    type EventTransform,
     type EventTypeNames,
     type TypedEventTarget,
     type Viewport2DEvent,
@@ -37,17 +36,10 @@ implements TypedEventTarget {
 }
 
 
-export function makeEventChanged(
+export function makeEventTransform(
     transform: DOMMatrixReadOnly
-): EventChanged {
-    return new CustomEvent("changed", { detail: {transform} });
-}
-
-
-export function makeEventSuccess(
-    transform: DOMMatrixReadOnly
-): EventSuccess {
-    return new CustomEvent("success", { detail: {transform} });
+): EventTransform {
+    return new CustomEvent("transform", { detail: {transform} });
 }
 
 
@@ -55,10 +47,8 @@ export function cloneEvent<T extends EventTypeNames>(
     event: Viewport2DEvent<T>
 ): Viewport2DEvent<T> {
     switch (event.type) {
-        case "changed":
-            return makeEventChanged(event.detail.transform);
-        case "success":
-            return makeEventSuccess(event.detail.transform);
+        case "transform":
+            return makeEventTransform(event.detail.transform);
     }
     throw new Error("Unknown event type");
 }

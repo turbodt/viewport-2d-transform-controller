@@ -32,6 +32,8 @@ class Impl extends ControllerBaseImpl implements Controller {
 
         const M = new DOMMatrix();
         M.a = scaleInv;
+        M.b = 0;
+        M.c = 0;
         M.d = scaleInv;
         M.e = (1-scaleInv)*x;
         M.f = (1-scaleInv)*y;

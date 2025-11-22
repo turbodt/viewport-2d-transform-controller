@@ -1,11 +1,9 @@
 import {
     cloneEvent,
-    makeEventChanged,
-    makeEventSuccess,
     TypedEventTargetImpl,
 } from "./events";
 import { Controller } from "../controller";
-import { EventTypeNames, Viewport2DEvent } from "../events";
+import { Viewport2DEvent } from "../events";
 
 
 class Impl extends TypedEventTargetImpl implements Controller {
@@ -48,13 +46,11 @@ class Impl extends TypedEventTargetImpl implements Controller {
     }
 
     private bindControllerEvents(controller: Controller): void {
-        controller.addEventListener("changed", this.dispatcher);
-        controller.addEventListener("success", this.dispatcher);
+        controller.addEventListener("transform", this.dispatcher);
     }
 
     private unbindControllerEvents(controller: Controller): void {
-        controller.removeEventListener("changed", this.dispatcher);
-        controller.removeEventListener("success", this.dispatcher);
+        controller.removeEventListener("transform", this.dispatcher);
     }
 
     private customDispatchEvent(event: Viewport2DEvent<any>) {
