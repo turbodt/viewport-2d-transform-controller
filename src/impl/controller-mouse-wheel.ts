@@ -6,11 +6,14 @@ class Impl extends ControllerBaseImpl implements Controller {
     private element: HTMLElement;
     protected transform: DOMMatrix;
 
-    public constructor(element: HTMLElement) {
+    public constructor(
+        element: HTMLElement,
+        initialTransformation: DOMMatrix,
+    ) {
         super();
         this.enabled = true;
         this.element = element;
-        this.transform = new DOMMatrix();
+        this.transform = initialTransformation;
         this.bindEvents();
     }
 
@@ -45,7 +48,8 @@ class Impl extends ControllerBaseImpl implements Controller {
 
 
 export function makeMouseWheelTransformController(
-    element: HTMLElement
+    element: HTMLElement,
+    initialTransformation: DOMMatrix,
 ): Controller {
-    return new Impl(element);
+    return new Impl(element, initialTransformation);
 }

@@ -11,5 +11,6 @@ export {
 
 export { makeMouseWheelTransformController } from './impl/controller-mouse-wheel';
 export { makeTwoTouchesTransformController } from './impl/controller-two-touches';
+export { makeMouseDragTransformController } from './impl/controller-mouse-drag';
 export { makeComposedTransformController } from './impl/controller-composer';
 export { makeViewport2DTransformController } from './impl/controller-full';

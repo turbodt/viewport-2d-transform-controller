@@ -12,12 +12,15 @@ class Impl extends ControllerBaseImpl implements Controller {
     private tmpTransform: DOMMatrix;
     private savedTransform: DOMMatrix;
 
-    public constructor(element: HTMLElement) {
+    public constructor(
+        element: HTMLElement,
+        initialTransformation: DOMMatrix,
+    ) {
         super();
         this.element = element;
         this.element.style.touchAction = "none";
         this.tmpTransform = new DOMMatrix();
-        this.savedTransform = DOMMatrix.fromMatrix(this.tmpTransform);
+        this.savedTransform = initialTransformation;
         this.bindEvents();
     }
 
@@ -47,6 +50,9 @@ class Impl extends ControllerBaseImpl implements Controller {
 
 
     private onPointerMove = (pointerEvent: PointerEvent) => {
+        if (pointerEvent.pointerType != "touch") {
+            return;
+        }
         if (!this.activePointers.has(pointerEvent.pointerId)) {
             return;
         }
@@ -64,7 +70,11 @@ class Impl extends ControllerBaseImpl implements Controller {
 
 
     private onPointerUp = (pointerEvent: PointerEvent) => {
+        if (pointerEvent.pointerType != "touch") {
+            return;
+        }
         this.activePointers.delete(pointerEvent.pointerId);
+        this.element.releasePointerCapture(pointerEvent.pointerId);
 
         if (this.activePointers.size < 2) {
             this.prevPinch = undefined;
@@ -72,17 +82,17 @@ class Impl extends ControllerBaseImpl implements Controller {
 
         this.saveTransform();
 
-        this.dispatchTransform(this.tmpTransform);
+        this.dispatchTransform(this.savedTransform);
     };
 
-    private onPointerCancel = (pointeEvent: PointerEvent) => {
-        this.activePointers.delete(pointeEvent.pointerId);
+    private onPointerCancel = (pointerEvent: PointerEvent) => {
+        if (pointerEvent.pointerType != "touch") {
+            return;
+        }
+        this.activePointers.delete(pointerEvent.pointerId);
+        this.element.releasePointerCapture(pointerEvent.pointerId);
         if (this.activePointers.size < 2) {
             this.prevPinch = undefined;
-        }
-
-        if (!this.enabled) {
-            return;
         }
 
         this.dispatchTransform(this.savedTransform);
@@ -130,7 +140,8 @@ class Impl extends ControllerBaseImpl implements Controller {
 
 
 export function makeTwoTouchesTransformController(
-    element: HTMLElement
+    element: HTMLElement,
+    initialTransformation: DOMMatrix,
 ): Controller {
-    return new Impl(element);
+    return new Impl(element, initialTransformation);
 }
