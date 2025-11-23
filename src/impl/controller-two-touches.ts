@@ -11,6 +11,7 @@ class Impl extends ControllerBaseImpl implements Controller {
     };
     private tmpTransform: DOMMatrix;
     private savedTransform: DOMMatrix;
+    private clientRect: DOMRectReadOnly;
 
     public constructor(
         element: HTMLElement,
@@ -21,6 +22,7 @@ class Impl extends ControllerBaseImpl implements Controller {
         this.element.style.touchAction = "none";
         this.tmpTransform = new DOMMatrix();
         this.savedTransform = initialTransformation;
+        this.clientRect = new DOMRect();
         this.bindEvents();
     }
 
@@ -42,10 +44,13 @@ class Impl extends ControllerBaseImpl implements Controller {
         if (pointerEvent.pointerType != "touch") {
             return;
         }
-        this.element.setPointerCapture(pointerEvent.pointerId);
-        if (this.activePointers.size < 2) {
-            this.activePointers.set(pointerEvent.pointerId, pointerEvent);
+        if (this.activePointers.size >= 2) {
+            return;
         }
+        this.clientRect = this.element.getBoundingClientRect();
+        pointerEvent.preventDefault();
+        this.element.setPointerCapture(pointerEvent.pointerId);
+        this.activePointers.set(pointerEvent.pointerId, pointerEvent);
     };
 
 
@@ -99,11 +104,10 @@ class Impl extends ControllerBaseImpl implements Controller {
     };
 
     private handlePinchZoom(p1: PointerEvent, p2: PointerEvent) {
-        const rect = this.element.getBoundingClientRect();
-        const p1x = p1.clientX - rect.left;
-        const p1y = p1.clientY - rect.top;
-        const p2x = p2.clientX - rect.left;
-        const p2y = p2.clientY - rect.top;
+        const p1x = p1.clientX - this.clientRect.left;
+        const p1y = p1.clientY - this.clientRect.top;
+        const p2x = p2.clientX - this.clientRect.left;
+        const p2y = p2.clientY - this.clientRect.top;
 
         const dx = p2x - p1x;
         const dy = p2y - p1y;
