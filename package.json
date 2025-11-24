@@ -14,7 +14,9 @@
             "import": "./dist/viewport-2d-transform-controller.es.js"
         }
     },
-    "files": ["dist"],
+    "files": [
+        "dist"
+    ],
     "scripts": {
         "build": "tsc && vite build"
     },
